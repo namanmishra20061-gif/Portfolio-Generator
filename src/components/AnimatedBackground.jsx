@@ -12,7 +12,7 @@ class WebParticle {
     this.vx = (Math.random() - 0.5) * 0.5;
     this.vy = (Math.random() - 0.5) * 0.5;
     this.size = Math.random() * 2 + 1;
-    this.symbol = Math.random() > 0.8 ? ['</>', '{}', '=>', 'JS'][Math.floor(Math.random() * 4)] : null;
+    this.symbol = Math.random() > 0.8 ? ['</>', '{}', '=>', 'JS'].at(Math.floor(Math.random() * 4)) : null;
   }
   update(canvas) {
     this.x += this.vx;
@@ -258,7 +258,8 @@ const AnimatedBackground = ({ theme = 'dark', role = 'web' }) => {
       ocean: { p: '14, 165, 233', s: '6, 182, 212' },
       cyberpunk: { p: '236, 72, 153', s: '34, 211, 238' }
     };
-    return palette[themeName] || palette.dark;
+    const isSafePalette = themeName && themeName !== '__proto__' && themeName !== 'constructor' && Object.prototype.hasOwnProperty.call(palette, themeName);
+    return isSafePalette ? Reflect.get(palette, themeName) : palette.dark;
   };
 
   const getBgType = (roleStr) => {
@@ -318,12 +319,16 @@ const AnimatedBackground = ({ theme = 'dark', role = 'web' }) => {
         ctx.lineWidth = 0.5;
         for (let i = 0; i < particles.length; i++) {
           for (let j = i + 1; j < particles.length; j++) {
-            const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
-            if (dist < 140) {
-              ctx.beginPath();
-              ctx.moveTo(particles[i].x, particles[i].y);
-              ctx.lineTo(particles[j].x, particles[j].y);
-              ctx.stroke();
+            const pi = particles.at(i);
+            const pj = particles.at(j);
+            if (pi && pj) {
+              const dist = Math.hypot(pi.x - pj.x, pi.y - pj.y);
+              if (dist < 140) {
+                ctx.beginPath();
+                ctx.moveTo(pi.x, pi.y);
+                ctx.lineTo(pj.x, pj.y);
+                ctx.stroke();
+              }
             }
           }
         }

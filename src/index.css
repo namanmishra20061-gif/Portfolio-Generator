@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-  body {
+body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -9,7 +9,7 @@
     transition-duration: 500ms;
     min-height: 100vh;
     color: #f1f5f9;
-  }
+}
 
 /* Custom scrollbar for webkit */
 ::-webkit-scrollbar {
@@ -29,3 +29,19 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255,255,255,0.4); 
 }
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+}
+.theme-card { background-color: rgba(15, 23, 42, 0.8); border-color: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); }
+.theme-input { background-color: rgba(2, 6, 23, 0.6); border-color: rgba(255, 255, 255, 0.05); color: var(--text-main); }
+.theme-input:focus { border-color: var(--accent-main); }
+.theme-text-muted { color: var(--text-muted); }
+.theme-text-main { color: var(--text-main); }
+.theme-border { border-color: rgba(255, 255, 255, 0.1); }
+.theme-bg-accent { background-color: var(--accent-main); }
+.theme-bg-accent:hover { background-color: var(--accent-hover); }
+.theme-text-accent { color: var(--accent-main); }
+.theme-ring-accent:focus { outline-color: var(--accent-main); box-shadow: 0 0 0 2px var(--accent-main); border-color: var(--accent-main); }
+
