@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
    Code, ArrowLeft, ExternalLink, 
-  Palette, Loader, Send, Edit, Plus, Trash2, Save, X, Lock,
-  Share2, Copy, Check
+  Loader, Send, Edit, Plus, Trash2, Save, X, Lock
 } from 'lucide-react';
 import AnimatedBackground from './AnimatedBackground';
-import { themes, ThemeStyles, getIcon, getCategoryIcon, Github, Linkedin } from '../utils';
+import EditorialMagazineTheme from './EditorialMagazineTheme';
+import ModernBuilderTheme from './ModernBuilderTheme';
+import MonolithLogicTheme from './MonolithLogicTheme';
+import { getIcon, getCategoryIcon, Github, Linkedin } from '../utils';
 import { getPortfolioBySlug, updatePortfolio } from '../portfolioService';
 
 const t = (str) => str;
@@ -14,8 +16,6 @@ const t = (str) => str;
 export default function DynamicPortfolioView() {
   const { slug } = useParams();
   const [data, setData] = useState(null);
-  const [theme, setTheme] = useState('dark');
-  const [isThemeDropdownOpen, setIsThemeDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -27,14 +27,6 @@ export default function DynamicPortfolioView() {
   const [editableSkills, setEditableSkills] = useState([]);
   const [editableProjects, setEditableProjects] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-
-  const handleCopyLink = () => {
-    const url = `${window.location.origin}/p/${slug}`;
-    navigator.clipboard.writeText(url);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
 
   useEffect(() => {
     const fetchPortfolioData = async () => {
@@ -50,9 +42,6 @@ export default function DynamicPortfolioView() {
           setData(result.data);
           setEditableSkills(result.data.skills || []);
           setEditableProjects(result.data.projects || []);
-          if (result.data && result.data.theme) {
-            setTheme(result.data.theme);
-          }
         }
       } catch (error) {
         console.error('Error fetching portfolio:', error);
@@ -126,7 +115,8 @@ export default function DynamicPortfolioView() {
       const updatedPortfolio = {
         personalInfo: data.personalInfo,
         skills: editableSkills,
-        projects: editableProjects
+        projects: editableProjects,
+        theme: data.theme || 'default'
       };
       
       const result = await updatePortfolio(slug, updatedPortfolio, data.pin);
@@ -149,15 +139,105 @@ export default function DynamicPortfolioView() {
 
   const { personalInfo } = data;
 
+  // ── Route to Editorial Magazine theme ──
+  if (data.theme === 'editorial') {
+    return (
+      <EditorialMagazineTheme 
+        data={data}
+        isEditMode={isEditMode}
+        setIsEditMode={setIsEditMode}
+        isPinModalOpen={isPinModalOpen}
+        setIsPinModalOpen={setIsPinModalOpen}
+        pinInput={pinInput}
+        setPinInput={setPinInput}
+        pinError={pinError}
+        setPinError={setPinError}
+        editableSkills={editableSkills}
+        setEditableSkills={setEditableSkills}
+        editableProjects={editableProjects}
+        setEditableProjects={setEditableProjects}
+        isSaving={isSaving}
+        handleVerifyPin={handleVerifyPin}
+        handleDiscardChanges={handleDiscardChanges}
+        handleSaveChanges={handleSaveChanges}
+        hasChanges={hasChanges}
+      />
+    );
+  }
+
+  // ── Route to Modern Builder theme ──
+  if (data.theme === 'modern_builder') {
+    return (
+      <ModernBuilderTheme
+        data={data}
+        isEditMode={isEditMode}
+        setIsEditMode={setIsEditMode}
+        isPinModalOpen={isPinModalOpen}
+        setIsPinModalOpen={setIsPinModalOpen}
+        pinInput={pinInput}
+        setPinInput={setPinInput}
+        pinError={pinError}
+        setPinError={setPinError}
+        editableSkills={editableSkills}
+        setEditableSkills={setEditableSkills}
+        editableProjects={editableProjects}
+        setEditableProjects={setEditableProjects}
+        isSaving={isSaving}
+        handleVerifyPin={handleVerifyPin}
+        handleDiscardChanges={handleDiscardChanges}
+        handleSaveChanges={handleSaveChanges}
+        hasChanges={hasChanges}
+      />
+    );
+  }
+
+  // ── Route to Monolith Logic theme ──
+  if (data.theme === 'monolith') {
+    return (
+      <MonolithLogicTheme
+        data={data}
+        isEditMode={isEditMode}
+        setIsEditMode={setIsEditMode}
+        isPinModalOpen={isPinModalOpen}
+        setIsPinModalOpen={setIsPinModalOpen}
+        pinInput={pinInput}
+        setPinInput={setPinInput}
+        pinError={pinError}
+        setPinError={setPinError}
+        editableSkills={editableSkills}
+        setEditableSkills={setEditableSkills}
+        editableProjects={editableProjects}
+        setEditableProjects={setEditableProjects}
+        isSaving={isSaving}
+        handleVerifyPin={handleVerifyPin}
+        handleDiscardChanges={handleDiscardChanges}
+        handleSaveChanges={handleSaveChanges}
+        hasChanges={hasChanges}
+      />
+    );
+  }
+
   return (
     <div className="relative min-h-screen font-sans selection:bg-indigo-500/30">
-      <ThemeStyles theme={theme} />
-      <AnimatedBackground theme={theme} role={personalInfo.role || 'web'} />
+      <AnimatedBackground role={personalInfo.role || 'web'} />
       
       <div className="relative z-10 w-full">
         {/* Navbar */}
         <nav className="fixed top-0 w-full backdrop-blur-md border-b theme-border bg-black/40 z-40">
           <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" className="flex items-center gap-3 group">
+              {personalInfo.avatar && (
+                <img 
+                  src={personalInfo.avatar} 
+                  alt={personalInfo.name} 
+                  className="w-10 h-10 rounded-full object-cover border-2 border-indigo-500/40 group-hover:border-indigo-400 transition shadow-md"
+                />
+              )}
+              <span className="font-bold text-base tracking-tight theme-text-main group-hover:theme-text-accent transition">
+                {personalInfo.name}
+              </span>
+            </a>
+
             <div className="flex items-center gap-6 sm:gap-8 ml-auto">
               <div className="hidden lg:flex items-center gap-8 text-sm font-medium theme-text-muted">
                 <a href="#about" className="hover:theme-text-main transition">{t('About')}</a>
@@ -165,35 +245,7 @@ export default function DynamicPortfolioView() {
                 <a href="#projects" className="hover:theme-text-main transition">{t('Projects')}</a>
                 <a href="#contact" className="hover:theme-text-main transition">{t('Contact')}</a>
               </div>
-              
               <div className="flex items-center gap-3">
-                <div className="relative">
-                  <button onClick={() => setIsThemeDropdownOpen(!isThemeDropdownOpen)} className="p-2 flex items-center gap-2 rounded-lg hover:bg-white/10 theme-text-muted transition">
-                    <Palette className="w-4 h-4" />
-                  </button>
-                  {isThemeDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-48 theme-card border theme-border rounded-xl shadow-xl overflow-hidden py-2" onClick={() => setIsThemeDropdownOpen(false)}>
-                      <div className="px-4 py-1 text-xs font-bold theme-text-muted uppercase tracking-wider mb-1">{t('Themes')}</div>
-                      {Object.keys(themes).map(themeName => (
-                        <button key={themeName} onClick={() => setTheme(themeName)} className="w-full text-left px-4 py-2 text-sm hover:bg-white/10 theme-text-main capitalize">
-                          {themeName} {themeName === theme && '✓'}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <button 
-                  onClick={handleCopyLink}
-                  className={`p-2 px-3 flex items-center gap-2 rounded-lg border theme-border theme-text-main hover:bg-white/10 transition text-xs font-bold ${
-                    isCopied ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10' : ''
-                  }`}
-                  title={t('Share Portfolio')}
-                >
-                  {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
-                  <span>{isCopied ? t('Copied!') : t('Share')}</span>
-                </button>
-
                 <button 
                   onClick={() => {
                     if (isEditMode) {
@@ -220,40 +272,55 @@ export default function DynamicPortfolioView() {
 
         {/* Hero Section */}
         <section className="min-h-screen flex items-center justify-center px-6 pt-20">
-          <div className="max-w-4xl w-full space-y-4">
-            <div className="theme-text-accent font-mono text-sm sm:text-lg mb-2">{t('Hi, my name is')}</div>
-            <h1 className="text-5xl md:text-8xl font-black tracking-tight theme-text-main leading-tight">
-              {personalInfo.name}.
-            </h1>
-            <h2 className="text-4xl md:text-7xl font-bold tracking-tight theme-text-muted opacity-80 leading-tight">
-              {personalInfo.heroSubtitle}
-            </h2>
-            <p className="text-lg md:text-xl theme-text-muted max-w-xl font-light pt-2">
-              {personalInfo.tagline}
-            </p>
-            
-            <div className="pt-10 flex flex-wrap items-center gap-4">
-              <a href="#projects" className="theme-bg-accent text-white px-8 py-4 rounded-xl font-bold flex items-center gap-2 hover:opacity-90 transition shadow-xl shadow-indigo-500/20">
-                <Code className="w-5 h-5" /> {t('Check out my work')}
-              </a>
-              {personalInfo.github && (
-                <a href={personalInfo.github} target="_blank" rel="noreferrer" className="p-4 rounded-xl theme-card border theme-border hover:bg-white/10 transition theme-text-main flex items-center gap-3 font-semibold px-8 shadow-xl shadow-black/20">
-                  <Github className="w-5 h-5" /> {t('GitHub')}
+          <div className="max-w-5xl w-full flex flex-col-reverse md:flex-row items-center justify-between gap-10 lg:gap-16">
+            <div className="space-y-4 flex-1">
+              <div className="theme-text-accent font-mono text-sm sm:text-lg mb-2">{t('Hi, my name is')}</div>
+              <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight theme-text-main leading-tight">
+                {personalInfo.name}.
+              </h1>
+              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight theme-text-muted opacity-80 leading-tight">
+                {personalInfo.heroSubtitle}
+              </h2>
+              <p className="text-lg md:text-xl theme-text-muted max-w-xl font-light pt-2">
+                {personalInfo.tagline}
+              </p>
+              
+              <div className="pt-10 flex flex-wrap items-center gap-4">
+                <a href="#projects" className="theme-bg-accent text-white px-8 py-4 rounded-xl font-bold flex items-center gap-2 hover:opacity-90 transition shadow-xl shadow-indigo-500/20">
+                  <Code className="w-5 h-5" /> {t('Check out my work')}
                 </a>
-              )}
-              {personalInfo.linkedin && (
-                <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" className="p-4 rounded-xl theme-card border theme-border hover:bg-white/10 transition theme-text-main flex items-center gap-3 font-semibold px-8 shadow-xl shadow-black/20">
-                  <Linkedin className="w-5 h-5" /> {t('LinkedIn')}
-                </a>
-              )}
+                {personalInfo.github && (
+                  <a href={personalInfo.github} target="_blank" rel="noreferrer" className="p-4 rounded-xl theme-card border theme-border hover:bg-white/10 transition theme-text-main flex items-center gap-3 font-semibold px-8 shadow-xl shadow-black/20">
+                    <Github className="w-5 h-5" /> {t('GitHub')}
+                  </a>
+                )}
+                {personalInfo.linkedin && (
+                  <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" className="p-4 rounded-xl theme-card border theme-border hover:bg-white/10 transition theme-text-main flex items-center gap-3 font-semibold px-8 shadow-xl shadow-black/20">
+                    <Linkedin className="w-5 h-5" /> {t('LinkedIn')}
+                  </a>
+                )}
+              </div>
             </div>
+
+            {personalInfo.avatar && (
+              <div className="relative flex-shrink-0 group">
+                <div className="absolute -inset-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full blur-xl opacity-40 group-hover:opacity-75 transition duration-500"></div>
+                <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72 rounded-full overflow-hidden border-4 border-white/10 shadow-2xl bg-slate-900">
+                  <img 
+                    src={personalInfo.avatar} 
+                    alt={personalInfo.name} 
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
         {/* About Section */}
         <section id="about" className="py-24 px-6 relative z-10">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-16">
-            <div className="lg:col-span-2 space-y-8">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-16 items-center">
+            <div className={personalInfo.avatar ? "lg:col-span-2 space-y-8" : "lg:col-span-3 space-y-8"}>
               <div className="flex items-center gap-4 mb-4">
                 <h2 className="text-3xl font-bold theme-text-main flex items-center gap-3">
                   <span className="theme-text-accent font-mono text-xl">{t('01.')}</span> {t('About Me')}
@@ -266,6 +333,21 @@ export default function DynamicPortfolioView() {
                 {personalInfo.aboutSecondary && <p>{personalInfo.aboutSecondary}</p>}
               </div>
             </div>
+
+            {personalInfo.avatar && (
+              <div className="lg:col-span-1 flex justify-center">
+                <div className="relative group w-56 h-56 sm:w-64 sm:h-64">
+                  <div className="absolute -inset-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-2xl blur-lg opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                  <div className="relative w-full h-full rounded-2xl overflow-hidden border-2 theme-border shadow-2xl bg-slate-900">
+                    <img 
+                      src={personalInfo.avatar} 
+                      alt={personalInfo.name} 
+                      className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

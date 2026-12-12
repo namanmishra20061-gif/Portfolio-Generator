@@ -281,73 +281,7 @@ export const generateProfileData = (role) => {
   };
 };
 
-export const themes = {
-  dark: {
-    bgApp: '#020617',
-    bgCard: '#0f172a',
-    bgInput: '#020617',
-    bgBorder: '#1e293b',
-    textMain: '#f8fafc',
-    textMuted: '#94a3b8',
-    accentMain: '#6366f1',
-    accentHover: '#4f46e5',
-    canvasRGB: '99, 102, 241'
-  },
-  emerald: {
-    bgApp: '#022c22',
-    bgCard: '#00261c',
-    bgInput: '#042f2e',
-    bgBorder: '#115e59',
-    textMain: '#f0fdfa',
-    textMuted: '#5eead4',
-    accentMain: '#10b981',
-    accentHover: '#059669',
-    canvasRGB: '16, 185, 129'
-  },
-  ocean: {
-    bgApp: '#082f49',
-    bgCard: '#0c4a6e',
-    bgInput: '#0369a1',
-    bgBorder: '#0284c7',
-    textMain: '#f0f9ff',
-    textMuted: '#7dd3fc',
-    accentMain: '#0ea5e9',
-    accentHover: '#0284c7',
-    canvasRGB: '14, 165, 233'
-  },
-  cyberpunk: {
-    bgApp: '#1a0b2e',
-    bgCard: '#2d1b4e',
-    bgInput: '#3d2568',
-    bgBorder: '#ec4899',
-    textMain: '#fbcfe8',
-    textMuted: '#f472b6',
-    accentMain: '#22d3ee',
-    accentHover: '#06b6d4',
-    canvasRGB: '236, 72, 153'
-  }
-};
 
-export const ThemeStyles = ({ theme }) => {
-  React.useEffect(() => {
-    let current = themes.dark;
-    if (theme === 'dark') current = themes.dark;
-    else if (theme === 'emerald') current = themes.emerald;
-    else if (theme === 'ocean') current = themes.ocean;
-    else if (theme === 'cyberpunk') current = themes.cyberpunk;
-
-    document.documentElement.style.setProperty('--bg-app', current.bgApp);
-    document.documentElement.style.setProperty('--bg-card', current.bgCard);
-    document.documentElement.style.setProperty('--bg-input', current.bgInput);
-    document.documentElement.style.setProperty('--bg-border', current.bgBorder);
-    document.documentElement.style.setProperty('--text-main', current.textMain);
-    document.documentElement.style.setProperty('--text-muted', current.textMuted);
-    document.documentElement.style.setProperty('--accent-main', current.accentMain);
-    document.documentElement.style.setProperty('--accent-hover', current.accentHover);
-  }, [theme]);
-
-  return null;
-};
 
 export const InputField = ({ label, name, value, type = "text", as = "input", onRegenerate, onChange }) => (
   <div className="flex flex-col gap-1 mb-4 relative group">

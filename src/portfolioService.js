@@ -39,11 +39,19 @@ export async function savePortfolio(portfolioData) {
     const client = await getSupabaseClient();
     const slug = generateSlug(portfolioData.personalInfo.name);
     
-    // Inject the PIN metadata into the skills JSON array
-    const skillsWithPin = [
+    // Inject the PIN, Avatar & Theme metadata into the skills JSON array
+    const skillsWithMeta = [
       ...(portfolioData.skills || []),
-      { category: "SYSTEM_PIN_METADATA", items: [portfolioData.pin || ""], icon: "Lock" }
+      { category: "SYSTEM_PIN_METADATA", items: [portfolioData.pin || ""], icon: "Lock" },
+      { category: "SYSTEM_THEME_METADATA", items: [portfolioData.theme || "default"], icon: "Sparkles" }
     ];
+    if (portfolioData.personalInfo?.avatar) {
+      skillsWithMeta.push({
+        category: "SYSTEM_AVATAR_METADATA",
+        items: [portfolioData.personalInfo.avatar],
+        icon: "User"
+      });
+    }
     
     const { data, error } = await client
       .from('portfolios')
@@ -58,7 +66,8 @@ export async function savePortfolio(portfolioData) {
           about_me: portfolioData.personalInfo.about + (portfolioData.personalInfo.aboutSecondary ? '\n\n' + portfolioData.personalInfo.aboutSecondary : ''),
           github_url: portfolioData.personalInfo.github,
           linkedin_url: portfolioData.personalInfo.linkedin,
-          skills: skillsWithPin,
+          theme: portfolioData.theme || 'default',
+          skills: skillsWithMeta,
           projects: portfolioData.projects
         }
       ])
@@ -82,11 +91,19 @@ export async function updatePortfolio(slug, portfolioData, pin) {
   try {
     const client = await getSupabaseClient();
     
-    // Inject the PIN metadata into the updated skills JSON array
-    const skillsWithPin = [
+    // Inject the PIN, Avatar & Theme metadata into the updated skills JSON array
+    const skillsWithMeta = [
       ...(portfolioData.skills || []),
-      { category: "SYSTEM_PIN_METADATA", items: [pin || ""], icon: "Lock" }
+      { category: "SYSTEM_PIN_METADATA", items: [pin || ""], icon: "Lock" },
+      { category: "SYSTEM_THEME_METADATA", items: [portfolioData.theme || "default"], icon: "Sparkles" }
     ];
+    if (portfolioData.personalInfo?.avatar) {
+      skillsWithMeta.push({
+        category: "SYSTEM_AVATAR_METADATA",
+        items: [portfolioData.personalInfo.avatar],
+        icon: "User"
+      });
+    }
 
     const updatePayload = {
       full_name: portfolioData.personalInfo.name,
@@ -97,7 +114,8 @@ export async function updatePortfolio(slug, portfolioData, pin) {
       about_me: portfolioData.personalInfo.about,
       github_url: portfolioData.personalInfo.github,
       linkedin_url: portfolioData.personalInfo.linkedin,
-      skills: skillsWithPin,
+      theme: portfolioData.theme || 'default',
+      skills: skillsWithMeta,
       projects: portfolioData.projects
     };
 
@@ -140,11 +158,26 @@ export async function getPortfolioBySlug(slug) {
       throw new Error(`Failed to fetch portfolio: ${error.message}`);
     }
 
-    // Extract PIN and filter it out of user-facing skills
+    // Extract PIN, Avatar & Theme and filter them out of user-facing skills
     const dbSkills = data.skills || [];
     const pinObj = dbSkills.find(s => s.category === "SYSTEM_PIN_METADATA");
     const pin = pinObj && pinObj.items && pinObj.items[0] ? pinObj.items[0] : "";
-    const cleanSkills = dbSkills.filter(s => s.category !== "SYSTEM_PIN_METADATA");
+
+    const avatarObj = dbSkills.find(s => s.category === "SYSTEM_AVATAR_METADATA");
+    const avatar = avatarObj && avatarObj.items && avatarObj.items[0] 
+      ? avatarObj.items[0] 
+      : (data.avatar_url || data.profile_image || "");
+
+    const themeObj = dbSkills.find(s => s.category === "SYSTEM_THEME_METADATA");
+    const theme = themeObj && themeObj.items && themeObj.items[0] 
+      ? themeObj.items[0] 
+      : (data.theme || "default");
+
+    const cleanSkills = dbSkills.filter(s => 
+      s.category !== "SYSTEM_PIN_METADATA" && 
+      s.category !== "SYSTEM_AVATAR_METADATA" &&
+      s.category !== "SYSTEM_THEME_METADATA"
+    );
 
     // Transform database column names to match frontend expectations
     return {
@@ -158,12 +191,13 @@ export async function getPortfolioBySlug(slug) {
           about: data.about_me,
           aboutSecondary: '', // already merged into about_me
           github: data.github_url,
-          linkedin: data.linkedin_url
+          linkedin: data.linkedin_url,
+          avatar: avatar
         },
         skills: cleanSkills,
         projects: data.projects,
-        theme: 'dark', // Default to dark since theme column is not in the database
-        pin: pin
+        pin: pin,
+        theme: theme
       },
       notFound: false
     };

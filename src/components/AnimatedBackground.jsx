@@ -248,19 +248,9 @@ class MechGear {
   }
 }
 
-const AnimatedBackground = ({ theme = 'dark', role = 'web' }) => {
+const AnimatedBackground = ({ role = 'web' }) => {
   const canvasRef = useRef(null);
-
-  const getThemeColors = (themeName) => {
-    const palette = {
-      dark: { p: '99, 102, 241', s: '168, 85, 247' },
-      emerald: { p: '16, 185, 129', s: '20, 184, 166' },
-      ocean: { p: '14, 165, 233', s: '6, 182, 212' },
-      cyberpunk: { p: '236, 72, 153', s: '34, 211, 238' }
-    };
-    const isSafePalette = themeName && themeName !== '__proto__' && themeName !== 'constructor' && Object.prototype.hasOwnProperty.call(palette, themeName);
-    return isSafePalette ? Reflect.get(palette, themeName) : palette.dark;
-  };
+  const colors = { p: '99, 102, 241', s: '168, 85, 247' };
 
   const getBgType = (roleStr) => {
     const r = roleStr.toLowerCase();
@@ -281,7 +271,6 @@ const AnimatedBackground = ({ theme = 'dark', role = 'web' }) => {
     const ctx = canvas.getContext('2d');
     let animationFrameId;
     let particles = [];
-    const colors = getThemeColors(theme);
     const bgType = getBgType(role || 'web');
 
     const resize = () => {
@@ -350,7 +339,7 @@ const AnimatedBackground = ({ theme = 'dark', role = 'web' }) => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [theme, role]);
+  }, [role]);
 
   return (
     <canvas

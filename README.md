@@ -22,7 +22,7 @@ A modern, interactive portfolio generator built with React and Vite that helps d
 1. Clone the repository:
 ```bash
 git clone https://github.com/namanmishra20061-gif/Portfolio-Generator.git
-cd portfolio-generator
+cd Portfolio-Generator
 ```
 
 2. Install dependencies:
