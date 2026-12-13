@@ -8,6 +8,7 @@ import AnimatedBackground from './AnimatedBackground';
 import EditorialMagazineTheme from './EditorialMagazineTheme';
 import ModernBuilderTheme from './ModernBuilderTheme';
 import MonolithLogicTheme from './MonolithLogicTheme';
+import TerminalShellTheme from './TerminalShellTheme';
 import { getIcon, getCategoryIcon, Github, Linkedin } from '../utils';
 import { getPortfolioBySlug, updatePortfolio } from '../portfolioService';
 
@@ -26,6 +27,7 @@ export default function DynamicPortfolioView() {
   const [pinError, setPinError] = useState('');
   const [editableSkills, setEditableSkills] = useState([]);
   const [editableProjects, setEditableProjects] = useState([]);
+  const [editableExperience, setEditableExperience] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export default function DynamicPortfolioView() {
           setData(result.data);
           setEditableSkills(result.data.skills || []);
           setEditableProjects(result.data.projects || []);
+          setEditableExperience(result.data.experience || []);
         }
       } catch (error) {
         console.error('Error fetching portfolio:', error);
@@ -106,6 +109,7 @@ export default function DynamicPortfolioView() {
     if (data) {
       setEditableSkills(data.skills || []);
       setEditableProjects(data.projects || []);
+      setEditableExperience(data.experience || []);
     }
   };
 
@@ -116,6 +120,7 @@ export default function DynamicPortfolioView() {
         personalInfo: data.personalInfo,
         skills: editableSkills,
         projects: editableProjects,
+        experience: editableExperience,
         theme: data.theme || 'default'
       };
       
@@ -124,7 +129,8 @@ export default function DynamicPortfolioView() {
         setData(prev => ({
           ...prev,
           skills: editableSkills,
-          projects: editableProjects
+          projects: editableProjects,
+          experience: editableExperience
         }));
       }
     } catch (err) {
@@ -135,7 +141,8 @@ export default function DynamicPortfolioView() {
   };
 
   const hasChanges = JSON.stringify(editableSkills) !== JSON.stringify(data?.skills) || 
-                     JSON.stringify(editableProjects) !== JSON.stringify(data?.projects);
+                     JSON.stringify(editableProjects) !== JSON.stringify(data?.projects) ||
+                     JSON.stringify(editableExperience) !== JSON.stringify(data?.experience || []);
 
   const { personalInfo } = data;
 
@@ -195,6 +202,34 @@ export default function DynamicPortfolioView() {
   if (data.theme === 'monolith') {
     return (
       <MonolithLogicTheme
+        data={data}
+        isEditMode={isEditMode}
+        setIsEditMode={setIsEditMode}
+        isPinModalOpen={isPinModalOpen}
+        setIsPinModalOpen={setIsPinModalOpen}
+        pinInput={pinInput}
+        setPinInput={setPinInput}
+        pinError={pinError}
+        setPinError={setPinError}
+        editableSkills={editableSkills}
+        setEditableSkills={setEditableSkills}
+        editableProjects={editableProjects}
+        setEditableProjects={setEditableProjects}
+        editableExperience={editableExperience}
+        setEditableExperience={setEditableExperience}
+        isSaving={isSaving}
+        handleVerifyPin={handleVerifyPin}
+        handleDiscardChanges={handleDiscardChanges}
+        handleSaveChanges={handleSaveChanges}
+        hasChanges={hasChanges}
+      />
+    );
+  }
+
+  // ── Route to Terminal Shell theme ──
+  if (data.theme === 'terminal') {
+    return (
+      <TerminalShellTheme
         data={data}
         isEditMode={isEditMode}
         setIsEditMode={setIsEditMode}

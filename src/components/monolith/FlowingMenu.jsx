@@ -74,7 +74,7 @@ function resolveSkillIcon(name) {
   return DEVICON_MAP[base] || null;
 }
 
-const MenuItem = ({ link, text, items, speed, marqueeBgColor, isFirst }) => {
+const MenuItem = ({ link, text, items, speed, marqueeBgColor, isFirst, dark = false }) => {
   const itemRef = useRef(null);
   const marqueeInnerRef = useRef(null);
   const [repetitions, setRepetitions] = useState(2);
@@ -125,7 +125,13 @@ const MenuItem = ({ link, text, items, speed, marqueeBgColor, isFirst }) => {
     <div
       className={`menu__item ${isOpen ? 'is-open' : ''}`}
       ref={itemRef}
-      style={{ borderTop: isFirst ? 'none' : '1px solid black' }}
+      style={{
+        borderTop: isFirst
+          ? 'none'
+          : dark
+          ? '1px solid rgba(255,255,255,0.22)'
+          : '1px solid black',
+      }}
     >
       <a className="menu__item-link" href={link || '#'} onClick={handleTextClick}>
         <span className="menu__item-text">{text}</span>
@@ -160,7 +166,11 @@ const MenuItem = ({ link, text, items, speed, marqueeBgColor, isFirst }) => {
                     {iconUrl ? (
                       <img src={iconUrl} alt={skillName} className="marquee__icon" />
                     ) : (
-                      <span className="w-2.5 h-2.5 rounded-full bg-white inline-block" />
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full inline-block ${
+                          dark ? 'bg-black' : 'bg-white'
+                        }`}
+                      />
                     )}
                     <span className="marquee__text">{skillName}</span>
                   </div>
@@ -174,9 +184,14 @@ const MenuItem = ({ link, text, items, speed, marqueeBgColor, isFirst }) => {
   );
 };
 
-export default function FlowingMenu({ items = [], speed = 10, marqueeBgColor = '#000' }) {
+export default function FlowingMenu({
+  items = [],
+  speed = 10,
+  marqueeBgColor = '#000',
+  dark = false,
+}) {
   return (
-    <nav className="menu">
+    <nav className={`menu ${dark ? 'menu--dark' : ''}`}>
       {items.map((item, idx) => (
         <MenuItem
           key={idx}
@@ -184,6 +199,7 @@ export default function FlowingMenu({ items = [], speed = 10, marqueeBgColor = '
           speed={speed}
           marqueeBgColor={marqueeBgColor}
           isFirst={idx === 0}
+          dark={dark}
         />
       ))}
     </nav>

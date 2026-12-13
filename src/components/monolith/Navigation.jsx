@@ -52,9 +52,10 @@ const socialVariants = {
 
 const navItems = [
   { label: 'About', href: '#about', number: '01' },
-  { label: 'Work', href: '#work', number: '02' },
-  { label: 'Philosophy', href: '#philosophy', number: '03' },
-  { label: 'Contact', href: '#contact', number: '04' },
+  { label: 'Featured Project', href: '#work', number: '02' },
+  { label: 'Experience', href: '#experience', number: '03' },
+  { label: 'Skills', href: '#skills', number: '04' },
+  { label: 'Contact', href: '#contact', number: '05' },
 ];
 
 export default function Navigation({

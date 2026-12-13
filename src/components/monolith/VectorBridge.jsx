@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { useLenis } from 'lenis/react';
-import SkillsPhilosophy from './SkillsPhilosophy';
+import ExperienceSection from './ExperienceSection';
 
 function ease(t) {
   const p1x = 0.76, p1y = 0, p2x = 0.24, p2y = 1;
@@ -17,9 +17,12 @@ function ease(t) {
 }
 
 export default function VectorBridge({
-  skills = [],
+  personalInfo,
+  experience = [],
+  projectsCount = 0,
+  skillsCount = 0,
   isEditMode = false,
-  setEditableSkills = () => {},
+  setEditableExperience = () => {},
 }) {
   const sectionRef = useRef(null);
   const bridgeLineRef = useRef(null);
@@ -91,8 +94,14 @@ export default function VectorBridge({
       measure();
       setTimeout(measure, 150);
     });
+    const ro =
+      typeof ResizeObserver !== 'undefined' && portalInnerRef.current
+        ? new ResizeObserver(() => measure())
+        : null;
+    if (ro && portalInnerRef.current) ro.observe(portalInnerRef.current);
     window.addEventListener('resize', measure, { passive: true });
     return () => {
+      if (ro) ro.disconnect();
       window.removeEventListener('resize', measure);
       cancelAnimationFrame(rafRef.current);
     };
@@ -181,11 +190,14 @@ export default function VectorBridge({
   if (isEditMode) {
     return (
       <section className="relative bg-white text-black">
-        <div id="philosophy" />
-        <SkillsPhilosophy
-          skills={skills}
+        <div id="experience" />
+        <ExperienceSection
+          personalInfo={personalInfo}
+          experience={experience}
+          projectsCount={projectsCount}
+          skillsCount={skillsCount}
           isEditMode={isEditMode}
-          setEditableSkills={setEditableSkills}
+          setEditableExperience={setEditableExperience}
         />
       </section>
     );
@@ -198,7 +210,7 @@ export default function VectorBridge({
       style={{ minHeight: '320vh' }}
     >
       <div
-        id="philosophy"
+        id="experience"
         style={{
           position: 'absolute',
           top: '120vh',
@@ -262,7 +274,7 @@ export default function VectorBridge({
             top: '50%',
             left: '50%',
             width: '100vw',
-            height: '100vh',
+            minHeight: '100vh',
             marginLeft: '-50vw',
             marginTop: '-50vh',
             display: 'flex',
@@ -271,11 +283,14 @@ export default function VectorBridge({
             transformOrigin: 'center center',
           }}
         >
-          <div style={{ width: '100%', height: '100%' }}>
-            <SkillsPhilosophy
-              skills={skills}
+          <div style={{ width: '100%' }}>
+            <ExperienceSection
+              personalInfo={personalInfo}
+              experience={experience}
+              projectsCount={projectsCount}
+              skillsCount={skillsCount}
               isEditMode={isEditMode}
-              setEditableSkills={setEditableSkills}
+              setEditableExperience={setEditableExperience}
             />
           </div>
         </div>

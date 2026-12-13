@@ -52,6 +52,13 @@ export async function savePortfolio(portfolioData) {
         icon: "User"
       });
     }
+    if (Array.isArray(portfolioData.experience) && portfolioData.experience.length > 0) {
+      skillsWithMeta.push({
+        category: "SYSTEM_EXPERIENCE_METADATA",
+        items: [JSON.stringify(portfolioData.experience)],
+        icon: "Briefcase"
+      });
+    }
     
     const { data, error } = await client
       .from('portfolios')
@@ -102,6 +109,13 @@ export async function updatePortfolio(slug, portfolioData, pin) {
         category: "SYSTEM_AVATAR_METADATA",
         items: [portfolioData.personalInfo.avatar],
         icon: "User"
+      });
+    }
+    if (Array.isArray(portfolioData.experience) && portfolioData.experience.length > 0) {
+      skillsWithMeta.push({
+        category: "SYSTEM_EXPERIENCE_METADATA",
+        items: [JSON.stringify(portfolioData.experience)],
+        icon: "Briefcase"
       });
     }
 
@@ -173,10 +187,22 @@ export async function getPortfolioBySlug(slug) {
       ? themeObj.items[0] 
       : (data.theme || "default");
 
+    const expObj = dbSkills.find(s => s.category === "SYSTEM_EXPERIENCE_METADATA");
+    let experience = [];
+    if (expObj && expObj.items && expObj.items[0]) {
+      try {
+        const parsed = JSON.parse(expObj.items[0]);
+        if (Array.isArray(parsed)) experience = parsed;
+      } catch {
+        experience = [];
+      }
+    }
+
     const cleanSkills = dbSkills.filter(s => 
       s.category !== "SYSTEM_PIN_METADATA" && 
       s.category !== "SYSTEM_AVATAR_METADATA" &&
-      s.category !== "SYSTEM_THEME_METADATA"
+      s.category !== "SYSTEM_THEME_METADATA" &&
+      s.category !== "SYSTEM_EXPERIENCE_METADATA"
     );
 
     // Transform database column names to match frontend expectations
@@ -196,6 +222,7 @@ export async function getPortfolioBySlug(slug) {
         },
         skills: cleanSkills,
         projects: data.projects,
+        experience: experience,
         pin: pin,
         theme: theme
       },

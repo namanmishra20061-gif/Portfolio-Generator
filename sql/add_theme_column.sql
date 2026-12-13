@@ -12,9 +12,9 @@ ALTER TABLE portfolios
 UPDATE portfolios
 SET theme = 'default'
 WHERE theme IS NULL
-   OR theme NOT IN ('default', 'editorial', 'modern_builder', 'monolith');
+   OR theme NOT IN ('default', 'editorial', 'modern_builder', 'monolith', 'terminal');
 
 -- Add check constraint for all supported themes
 ALTER TABLE portfolios
   ADD CONSTRAINT portfolios_theme_check
-  CHECK (theme IN ('default', 'editorial', 'modern_builder', 'monolith'));
+  CHECK (theme IN ('default', 'editorial', 'modern_builder', 'monolith', 'terminal'));

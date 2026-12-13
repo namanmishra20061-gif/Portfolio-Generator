@@ -13,7 +13,7 @@ import About from './monolith/About';
 import SplashCursor from './monolith/SplashCursor';
 import SelectedWorks from './monolith/SelectedWorks';
 import VectorBridge from './monolith/VectorBridge';
-import MagicBento from './monolith/MagicBento';
+import SkillsPhilosophy from './monolith/SkillsPhilosophy';
 import Contact from './monolith/Contact';
 import Footer from './monolith/Footer';
 import Navigation from './monolith/Navigation';
@@ -209,6 +209,8 @@ export default function MonolithLogicTheme({
   setEditableSkills = () => {},
   editableProjects = [],
   setEditableProjects = () => {},
+  editableExperience = [],
+  setEditableExperience = () => {},
   isSaving = false,
   handleVerifyPin = () => {},
   handleDiscardChanges = () => {},
@@ -232,6 +234,10 @@ export default function MonolithLogicTheme({
     editableProjects && editableProjects.length > 0
       ? editableProjects
       : data.projects || [];
+  const currentExperience =
+    editableExperience && editableExperience.length > 0
+      ? editableExperience
+      : data.experience || [];
 
   const handleToggleEdit = () => {
     if (isEditMode) {
@@ -345,10 +351,12 @@ export default function MonolithLogicTheme({
           </div>
         </section>
 
-        {/* Content stack */}
+        {/* Content stack: About -> Featured Project -> Experience -> Skills -> Contact */}
         <div className="relative z-20 w-full bg-transparent">
+          {/* 01. About (Fixed White Backdrop Window) */}
           <div id="about" className="h-screen w-full pointer-events-none" />
 
+          {/* 02. Featured Project (Black Canvas) */}
           <div id="work" className="bg-black text-white relative z-20">
             <SelectedWorks
               projects={currentProjects}
@@ -357,21 +365,28 @@ export default function MonolithLogicTheme({
             />
           </div>
 
+          {/* 03. Experience (White Canvas via VectorBridge Portal) */}
           <div className="bg-white text-black relative z-20">
             <VectorBridge
+              personalInfo={personalInfo}
+              experience={currentExperience}
+              projectsCount={currentProjects.length}
+              skillsCount={currentSkills.length}
+              isEditMode={isEditMode}
+              setEditableExperience={setEditableExperience}
+            />
+          </div>
+
+          {/* 04. Skills (Black Canvas + FlowingMenu) */}
+          <div id="skills" className="bg-black text-white relative z-20">
+            <SkillsPhilosophy
               skills={currentSkills}
               isEditMode={isEditMode}
               setEditableSkills={setEditableSkills}
             />
           </div>
 
-          <div className="bg-black text-white relative z-20">
-            <MagicBento
-              projectsCount={currentProjects.length}
-              skillsCount={currentSkills.length}
-            />
-          </div>
-
+          {/* 05. Contact (White Canvas) */}
           <div id="contact" className="relative z-20 bg-white text-black">
             <Contact personalInfo={personalInfo} />
           </div>

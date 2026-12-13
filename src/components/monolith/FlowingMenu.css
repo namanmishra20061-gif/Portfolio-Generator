@@ -104,6 +104,24 @@
   filter: invert(1) brightness(2);
 }
 
+.menu--dark .menu__item-link {
+  color: white;
+}
+
+.menu--dark .marquee__part {
+  border-right: 2px solid rgba(0, 0, 0, 0.2);
+}
+
+.menu--dark .marquee__text {
+  color: black;
+}
+
+.menu--dark .marquee__icon[alt="GitHub"],
+.menu--dark .marquee__icon[alt="Express"],
+.menu--dark .marquee__icon[alt="Next.js"] {
+  filter: none;
+}
+
 @media (min-width: 769px) and (max-width: 1024px) {
   .marquee__part {
     padding-right: 4vw;

@@ -165,7 +165,7 @@ export default function FormPage() {
               <Sparkles className="w-4 h-4 text-indigo-400" />
               {t('Choose Template')}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Default Theme Card */}
               <button
                 type="button"
@@ -337,6 +337,56 @@ export default function FormPage() {
                   {selectedTheme === 'monolith' && (
                     <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center flex-shrink-0 mt-0.5">
                       <svg className="w-3 h-3 text-black" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                  )}
+                </div>
+              </button>
+
+              {/* Terminal Shell Theme Card */}
+              <button
+                type="button"
+                onClick={() => setSelectedTheme('terminal')}
+                className={`relative text-left p-4 rounded-2xl border-2 transition-all duration-200 group overflow-hidden ${
+                  selectedTheme === 'terminal'
+                    ? 'border-[#4ade80] bg-[#4ade80]/10'
+                    : 'border-white/10 hover:border-[#4ade80]/40 bg-white/[0.02]'
+                }`}
+              >
+                <div className="w-full h-20 rounded-lg mb-3 bg-[#060a07] overflow-hidden relative border border-[#243828] font-mono">
+                  {/* Tmux status bar */}
+                  <div className="h-3.5 border-b border-[#243828] bg-[#0b120d] flex items-center px-1.5 gap-1.5">
+                    <span className="px-1 bg-[#4ade80] text-[#060a07] text-[7px] font-bold">dev</span>
+                    <span className="text-[6px] text-[#6a9e74]">1 about  2 works</span>
+                  </div>
+                  {/* Split terminal content + ASCII glyphs */}
+                  <div className="p-2 flex items-center justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="h-2 w-20 bg-[#d9f99d]/85" />
+                      <div className="h-1 w-14 bg-[#4ade80]/55" />
+                      <div className="mt-1 px-1.5 py-0.5 border border-[#243828] bg-[#0b120d] text-[6px] text-[#4ade80]">
+                        $ whoami
+                      </div>
+                    </div>
+                    <div className="text-[6px] leading-[6px] text-[#4ade80]/70 select-none text-right">
+                      *#+=<br />@#%+<br />+=-*
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold theme-text-main">Terminal Shell</h3>
+                      <span className="rounded-full border border-[#4ade80]/40 bg-[#4ade80]/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#4ade80]">
+                        New
+                      </span>
+                    </div>
+                    <p className="text-xs theme-text-muted mt-0.5">Phosphor green · Martian Mono · ASCII art</p>
+                  </div>
+                  {selectedTheme === 'terminal' && (
+                    <div className="w-5 h-5 rounded-full bg-[#4ade80] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-[#060a07]" viewBox="0 0 12 12" fill="none">
                         <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </div>
